@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gastronomia_alergia_form" model="ir.ui.view">
+        <field name="name">gastronomia.alergia.form</field>
+        <field name="model">gastronomia.alergia</field>
+        <field name="arch" type="xml">
+            <form string="Alérgeno">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="nombre"/>
+                        <h1>
+                            <field name="nombre" placeholder="Nombre del alérgeno..."/>
+                        </h1>
+                        <div>
+                            <field name="codigo" readonly="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Receta asociada">
+                            <field name="receta_id"/>
+                            <field name="receta_chef" readonly="1"/>
+                            <field name="receta_categoria" readonly="1"/>
+                        </group>
+                        <group string="Datos del alérgeno">
+                            <field name="tipo"/>
+                            <field name="severidad" widget="badge"
+                                   decoration-success="severidad == 'leve'"
+                                   decoration-warning="severidad == 'moderada'"
+                                   decoration-danger="severidad == 'grave'"
+                                   decoration-info="severidad == 'anafilaxia'"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Descripción">
+                        <field name="descripcion" nolabel="1"
+                               placeholder="Descripción del alérgeno y dónde puede estar presente..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_gastronomia_alergia_list" model="ir.ui.view">
+        <field name="name">gastronomia.alergia.list</field>
+        <field name="model">gastronomia.alergia</field>
+        <field name="arch" type="xml">
+            <list string="Alérgenos"
+                  decoration-danger="severidad == 'anafilaxia'"
+                  decoration-warning="severidad == 'grave'">
+                <field name="codigo"/>
+                <field name="nombre"/>
+                <field name="receta_id" string="Receta"/>
+                <field name="receta_chef" string="Chef"/>
+                <field name="tipo"/>
+                <field name="severidad" widget="badge"
+                       decoration-success="severidad == 'leve'"
+                       decoration-warning="severidad == 'moderada'"
+                       decoration-danger="severidad == 'grave'"
+                       decoration-info="severidad == 'anafilaxia'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gastronomia_alergia_search" model="ir.ui.view">
+        <field name="name">gastronomia.alergia.search</field>
+        <field name="model">gastronomia.alergia</field>
+        <field name="arch" type="xml">
+            <search string="Buscar alérgenos">
+                <field name="nombre"/>
+                <field name="codigo"/>
+                <field name="receta_id" string="Receta"/>
+                <separator/>
+                <filter name="anafilaxia" string="Riesgo de anafilaxia"
+                        domain="[('severidad', '=', 'anafilaxia')]"/>
+                <filter name="grave" string="Severidad grave"
+                        domain="[('severidad', '=', 'grave')]"/>
+                <separator/>
+                <filter name="activos" string="Activos"
+                        domain="[('active', '=', True)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_receta" string="Receta"
+                            context="{'group_by': 'receta_id'}"/>
+                    <filter name="group_tipo" string="Tipo"
+                            context="{'group_by': 'tipo'}"/>
+                    <filter name="group_severidad" string="Severidad"
+                            context="{'group_by': 'severidad'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_gastronomia_alergia" model="ir.actions.act_window">
+        <field name="name">Alérgenos</field>
+        <field name="res_model">gastronomia.alergia</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gastronomia_alergia_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                ¡Registra el primer alérgeno!
+            </p>
+            <p>
+                Vincula alérgenos a las recetas del recetario gastronómico.
+            </p>
+        </field>
+    </record>
+    <menuitem id="menu_gastronomia_alergias"
+              name="Alérgenos"
+              parent="gastronomia_recetas.menu_gastronomia_root"
+              action="action_gastronomia_alergia"
+              sequence="20"/>
+</odoo>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gastronomia_ingrediente_form" model="ir.ui.view">
+        <field name="name">gastronomia.ingrediente.form</field>
+        <field name="model">gastronomia.ingrediente</field>
+        <field name="arch" type="xml">
+            <form string="Ingrediente">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="nombre"/>
+                        <h1>
+                            <field name="nombre" placeholder="Nombre del ingrediente..."/>
+                        </h1>
+                        <div>
+                            <field name="codigo" readonly="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Receta asociada">
+                            <field name="receta_id"/>
+                            <field name="receta_chef" readonly="1"/>
+                            <field name="receta_categoria" readonly="1"/>
+                        </group>
+                        <group string="Datos del ingrediente">
+                            <field name="tipo"/>
+                            <field name="cantidad"/>
+                            <field name="unidad"/>
+                            <field name="opcional" widget="boolean_toggle"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Observaciones">
+                        <field name="observaciones" nolabel="1"
+                               placeholder="Ej: finamente picado, sin semillas, a temperatura ambiente..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_gastronomia_ingrediente_list" model="ir.ui.view">
+        <field name="name">gastronomia.ingrediente.list</field>
+        <field name="model">gastronomia.ingrediente</field>
+        <field name="arch" type="xml">
+            <list string="Ingredientes"
+                  decoration-muted="opcional == True">
+                <field name="codigo"/>
+                <field name="nombre"/>
+                <field name="receta_id" string="Receta"/>
+                <field name="receta_chef" string="Chef"/>
+                <field name="tipo"/>
+                <field name="cantidad"/>
+                <field name="unidad"/>
+                <field name="opcional" widget="boolean"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gastronomia_ingrediente_search" model="ir.ui.view">
+        <field name="name">gastronomia.ingrediente.search</field>
+        <field name="model">gastronomia.ingrediente</field>
+        <field name="arch" type="xml">
+            <search string="Buscar ingredientes">
+                <field name="nombre"/>
+                <field name="codigo"/>
+                <field name="receta_id" string="Receta"/>
+                <separator/>
+                <filter name="opcionales" string="Opcionales"
+                        domain="[('opcional', '=', True)]"/>
+                <filter name="requeridos" string="Requeridos"
+                        domain="[('opcional', '=', False)]"/>
+                <separator/>
+                <filter name="activos" string="Activos"
+                        domain="[('active', '=', True)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_receta" string="Receta"
+                            context="{'group_by': 'receta_id'}"/>
+                    <filter name="group_tipo" string="Tipo"
+                            context="{'group_by': 'tipo'}"/>
+                    <filter name="group_unidad" string="Unidad"
+                            context="{'group_by': 'unidad'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_gastronomia_ingrediente" model="ir.actions.act_window">
+        <field name="name">Ingredientes</field>
+        <field name="res_model">gastronomia.ingrediente</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gastronomia_ingrediente_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                ¡Agrega el primer ingrediente!
+            </p>
+            <p>
+                Registra ingredientes con su cantidad y unidad
+                vinculados a las recetas del recetario gastronómico.
+            </p>
+        </field>
+    </record>
+    <menuitem id="menu_gastronomia_ingredientes"
+              name="Ingredientes"
+              parent="gastronomia_recetas.menu_gastronomia_root"
+              action="action_gastronomia_ingrediente"
+              sequence="30"/>
+
+</odoo>

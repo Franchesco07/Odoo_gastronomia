@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gastronomia_receta_form" model="ir.ui.view">
+        <field name="name">gastronomia.receta.form</field>
+        <field name="model">gastronomia.receta</field>
+        <field name="arch" type="xml">
+            <form string="Receta Gastronómica">
+                <header>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="borrador,disponible,temporada,descontinuada"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <field name="imagen" widget="image"
+                           class="oe_avatar"
+                           options="{'image_preview': 'imagen'}"/>
+                    <div class="oe_title">
+                        <label for="nombre"/>
+                        <h1>
+                            <field name="nombre" placeholder="Nombre de la receta..."/>
+                        </h1>
+                        <div>
+                            <field name="codigo" readonly="1"/>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="Información general">
+                            <field name="chef"/>
+                            <field name="categoria"/>
+                            <field name="dificultad"/>
+                            <field name="origen"/>
+                        </group>
+                        <group string="Datos de preparación">
+                            <field name="tiempo_prep"/>
+                            <field name="tiempo_coccion"/>
+                            <field name="porciones"/>
+                            <field name="calorias"/>
+                            <field name="costo"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Ingredientes" name="ingredientes">
+                            <field name="ingredientes"
+                                   placeholder="Lista los ingredientes con sus cantidades..."/>
+                        </page>
+                        <page string="Preparación" name="preparacion">
+                            <field name="preparacion"
+                                   placeholder="Describe los pasos de preparación..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_gastronomia_receta_list" model="ir.ui.view">
+        <field name="name">gastronomia.receta.list</field>
+        <field name="model">gastronomia.receta</field>
+        <field name="arch" type="xml">
+            <list string="Recetas" decoration-muted="estado == 'descontinuada'"
+                  decoration-info="estado == 'temporada'"
+                  decoration-success="estado == 'disponible'">
+                <field name="codigo"/>
+                <field name="nombre"/>
+                <field name="chef"/>
+                <field name="categoria"/>
+                <field name="dificultad"/>
+                <field name="tiempo_prep" string="Prep. (min)"/>
+                <field name="porciones"/>
+                <field name="costo" widget="monetary"
+                       options="{'currency_field': false}"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado == 'disponible'"
+                       decoration-info="estado == 'temporada'"
+                       decoration-warning="estado == 'borrador'"
+                       decoration-danger="estado == 'descontinuada'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gastronomia_receta_kanban" model="ir.ui.view">
+        <field name="name">gastronomia.receta.kanban</field>
+        <field name="model">gastronomia.receta</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="categoria" class="o_kanban_small_column">
+                <field name="nombre"/>
+                <field name="chef"/>
+                <field name="categoria"/>
+                <field name="dificultad"/>
+                <field name="tiempo_prep"/>
+                <field name="costo"/>
+                <field name="estado"/>
+                <field name="imagen"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <field name="imagen" widget="image"
+                                       options="{'image_preview': 'imagen'}"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="nombre"/>
+                                </strong>
+                                <div class="o_kanban_record_subtitle">
+                                    <field name="chef"/>
+                                </div>
+                                <div>
+                                    <span>⏱ <field name="tiempo_prep"/> min</span>
+                                    &amp;nbsp;|&amp;nbsp;
+                                    <span>$ <field name="costo"/></span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="estado" widget="label_selection"
+                                           options="{'classes': {
+                                               'borrador': 'default',
+                                               'disponible': 'success',
+                                               'temporada': 'info',
+                                               'descontinuada': 'danger'
+                                           }}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ==================== VISTA BÚSQUEDA ==================== -->
+    <record id="view_gastronomia_receta_search" model="ir.ui.view">
+        <field name="name">gastronomia.receta.search</field>
+        <field name="model">gastronomia.receta</field>
+        <field name="arch" type="xml">
+            <search string="Buscar recetas">
+                <field name="nombre" string="Receta"
+                       filter_domain="[('nombre', 'ilike', self)]"/>
+                <field name="chef"/>
+                <field name="codigo"/>
+                <separator/>
+                <filter name="disponibles" string="Disponibles"
+                        domain="[('estado', '=', 'disponible')]"/>
+                <filter name="temporada" string="De temporada"
+                        domain="[('estado', '=', 'temporada')]"/>
+                <filter name="borradores" string="Borradores"
+                        domain="[('estado', '=', 'borrador')]"/>
+                <separator/>
+                <filter name="facil" string="Fácil"
+                        domain="[('dificultad', '=', 'facil')]"/>
+                <filter name="avanzado" string="Avanzado / Experto"
+                        domain="[('dificultad', 'in', ['avanzado', 'experto'])]"/>
+                <separator/>
+                <filter name="activos" string="Activos"
+                        domain="[('active', '=', True)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_categoria" string="Categoría"
+                            context="{'group_by': 'categoria'}"/>
+                    <filter name="group_dificultad" string="Dificultad"
+                            context="{'group_by': 'dificultad'}"/>
+                    <filter name="group_estado" string="Estado"
+                            context="{'group_by': 'estado'}"/>
+                    <filter name="group_chef" string="Chef"
+                            context="{'group_by': 'chef'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== ACCIÓN ==================== -->
+    <record id="action_gastronomia_receta" model="ir.actions.act_window">
+        <field name="name">Recetas</field>
+        <field name="res_model">gastronomia.receta</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_gastronomia_receta_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                ¡Crea tu primera receta!
+            </p>
+            <p>
+                Registra recetas gastronómicas con su chef, categoría,
+                dificultad, tiempo de preparación y más.
+            </p>
+        </field>
+    </record>
+
+    <!-- ==================== MENÚ ==================== -->
+    <menuitem id="menu_gastronomia_root"
+              name="Recetario"
+              sequence="10"/>
+
+    <menuitem id="menu_gastronomia_recetas"
+              name="Recetas"
+              parent="menu_gastronomia_root"
+              action="action_gastronomia_receta"
+              sequence="10"/>
+
+</odoo>
